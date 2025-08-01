@@ -1,0 +1,54 @@
+modules = ["python-3.11"]
+
+[nix]
+channel = "stable-25_05"
+packages = ["geckodriver"]
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Install Dependencies"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "install_deps"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "Web UI Server"
+
+[[workflows.workflow]]
+name = "Install Dependencies"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "uv add selenium beautifulsoup4 flask requests colorama webdriver-manager"
+
+[[workflows.workflow]]
+name = "install_deps"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "uv add selenium beautifulsoup4 requests flask webdriver-manager colorama"
+
+[[workflows.workflow]]
+name = "Web UI Server"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "python web_ui.py"
+waitForPort = 5000
+
+[[ports]]
+localPort = 5000
+externalPort = 80
