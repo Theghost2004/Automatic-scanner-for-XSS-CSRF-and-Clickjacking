@@ -340,3 +340,35 @@ document.addEventListener('visibilitychange', function() {
         scanInterval = setInterval(checkScanStatus, 2000); // Poll every 2 seconds
     }
 });
+
+// Show default payloads
+function showDefaultPayloads() {
+    fetch('/view_payloads')
+        .then(response => response.json())
+        .then(data => {
+            let payloadsText = 'Default XSS Payloads:\n\n';
+            
+            payloadsText += 'Reflected XSS Payloads:\n';
+            data.reflected.forEach((payload, index) => {
+                payloadsText += `${index + 1}. ${payload.payload}\n`;
+            });
+            
+            payloadsText += '\nStored XSS Payloads:\n';
+            data.stored.forEach((payload, index) => {
+                payloadsText += `${index + 1}. ${payload.payload}\n`;
+            });
+            
+            // Show in modal or alert
+            if (confirm('Would you like to copy these payloads to the custom payload field?')) {
+                const textarea = document.getElementById('custom_payloads');
+                const allPayloads = [...data.reflected, ...data.stored];
+                textarea.value = allPayloads.map(p => p.payload).join('\n');
+            } else {
+                alert(payloadsText);
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching payloads:', error);
+            alert('Failed to load default payloads');
+        });
+}

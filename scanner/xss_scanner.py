@@ -18,6 +18,17 @@ class XSSScanner:
         self.config = config
         self.payloads = XSSPayloads()
         self.results = []
+        self.custom_payloads = None
+        
+    def set_custom_payloads(self, custom_payload_list):
+        """Set custom payloads for testing"""
+        self.custom_payloads = []
+        for i, payload in enumerate(custom_payload_list):
+            self.custom_payloads.append({
+                'name': f'Custom Payload {i+1}',
+                'payload': payload,
+                'description': f'User-defined payload: {payload[:50]}...' if len(payload) > 50 else f'User-defined payload: {payload}'
+            })
         
     def scan_forms(self, forms):
         """Scan all discovered forms for XSS vulnerabilities"""
@@ -40,7 +51,14 @@ class XSSScanner:
     def _test_reflected_xss(self, form):
         """Test for reflected XSS vulnerabilities"""
         vulnerabilities = []
-        payloads = self.payloads.get_reflected_payloads()
+        
+        # Use custom payloads if available, otherwise use default ones
+        if self.custom_payloads:
+            payloads = self.custom_payloads
+            print(f"{Fore.CYAN}🎯 Using {len(payloads)} custom payloads{Style.RESET_ALL}")
+        else:
+            payloads = self.payloads.get_reflected_payloads()
+            print(f"{Fore.CYAN}🎯 Using {len(payloads)} default XSS payloads{Style.RESET_ALL}")
         
         for payload in payloads:
             try:
@@ -96,7 +114,12 @@ class XSSScanner:
     def _test_stored_xss(self, form):
         """Test for stored XSS vulnerabilities"""
         vulnerabilities = []
-        payloads = self.payloads.get_stored_payloads()
+        
+        # Use custom payloads if available, otherwise use default ones
+        if self.custom_payloads:
+            payloads = self.custom_payloads
+        else:
+            payloads = self.payloads.get_stored_payloads()
         
         for payload in payloads:
             try:

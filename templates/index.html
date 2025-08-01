@@ -76,6 +76,22 @@
                                 </select>
                             </div>
 
+                            <!-- Custom Payloads -->
+                            <div class="mb-3">
+                                <label for="custom_payloads" class="form-label">
+                                    <i class="fas fa-code"></i> Custom XSS Payloads (Optional)
+                                </label>
+                                <textarea class="form-control" id="custom_payloads" name="custom_payloads" 
+                                          rows="4" placeholder="Enter custom XSS payloads, one per line...
+<script>alert('XSS')</script>
+<img src=x onerror=alert('XSS')>
+<svg onload=alert('XSS')>"></textarea>
+                                <div class="form-text">Leave empty to use default payloads. Enter one payload per line for custom testing.</div>
+                                <button type="button" class="btn btn-outline-info btn-sm mt-2" onclick="showDefaultPayloads()">
+                                    <i class="fas fa-eye"></i> View Default Payloads
+                                </button>
+                            </div>
+
                             <!-- Options -->
                             <div class="mb-3">
                                 <div class="form-check">

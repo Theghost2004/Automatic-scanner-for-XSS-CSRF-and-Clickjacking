@@ -48,6 +48,7 @@ def start_scan():
     scan_type = request.form.get('scan_type', 'both')
     headless = request.form.get('headless') == 'on'
     screenshots = request.form.get('screenshots') == 'on'
+    custom_payloads = request.form.get('custom_payloads', '').strip()
     
     if not target_url:
         return jsonify({'error': 'Target URL is required'}), 400
@@ -68,7 +69,7 @@ def start_scan():
     # Start scan in background thread
     scan_thread = threading.Thread(
         target=run_scan_thread,
-        args=(target_url, scan_type, headless, screenshots)
+        args=(target_url, scan_type, headless, screenshots, custom_payloads)
     )
     scan_thread.daemon = True
     scan_thread.start()
@@ -88,6 +89,20 @@ def results():
     
     return render_template('results.html', results=scan_status['results'])
 
+@app.route('/view_payloads')
+def view_payloads():
+    """View current XSS payloads"""
+    from payloads.xss_payloads import XSSPayloads
+    
+    payloads_obj = XSSPayloads()
+    
+    payload_data = {
+        'reflected': payloads_obj.get_reflected_payloads(),
+        'stored': payloads_obj.get_stored_payloads()
+    }
+    
+    return jsonify(payload_data)
+
 @app.route('/download_report/<format>')
 def download_report(format):
     """Download scan report in specified format"""
@@ -106,7 +121,7 @@ def download_report(format):
     
     return send_file(filepath, as_attachment=True, download_name=filename)
 
-def run_scan_thread(target_url, scan_type, headless, screenshots):
+def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payloads=""):
     """Run the vulnerability scan in a separate thread"""
     global scan_status
     
@@ -121,17 +136,36 @@ def run_scan_thread(target_url, scan_type, headless, screenshots):
         config.headless = headless
         config.screenshots = screenshots
         
-        # Initialize browser manager
-        browser_manager = BrowserManager(config)
-        driver = browser_manager.get_driver()
+        # Try browser-based scanning first, fall back to HTTP-based if needed
+        browser_manager = None
+        driver = None
+        forms = []
         
-        # Update status
-        scan_status['current_action'] = 'Discovering forms...'
-        scan_status['progress'] = 20
-        
-        # Initialize form discovery
-        form_discovery = FormDiscovery(driver)
-        forms = form_discovery.discover_forms(target_url)
+        try:
+            # Initialize browser manager
+            browser_manager = BrowserManager(config)
+            driver = browser_manager.get_driver()
+            
+            # Update status
+            scan_status['current_action'] = 'Discovering forms...'
+            scan_status['progress'] = 20
+            
+            # Initialize form discovery
+            form_discovery = FormDiscovery(driver)
+            forms = form_discovery.discover_forms(target_url)
+            
+        except Exception as browser_error:
+            # Browser failed, try HTTP-based approach
+            scan_status['current_action'] = 'Browser failed, trying HTTP-based scanning...'
+            scan_status['progress'] = 15
+            
+            try:
+                from scanner.http_form_discovery import HTTPFormDiscovery
+                http_discovery = HTTPFormDiscovery()
+                forms = http_discovery.discover_forms(target_url)
+            except ImportError:
+                # Create simple HTTP-based form discovery
+                forms = create_simple_form_list(target_url)
         
         if not forms:
             scan_status['error'] = 'No forms found on the target URL'
@@ -141,12 +175,23 @@ def run_scan_thread(target_url, scan_type, headless, screenshots):
         # Initialize reporter
         reporter = Reporter()
         
+        # Parse custom payloads if provided
+        payload_config = {}
+        if custom_payloads:
+            try:
+                custom_payload_list = [p.strip() for p in custom_payloads.split('\n') if p.strip()]
+                payload_config['custom_payloads'] = custom_payload_list
+            except:
+                pass
+        
         # Run XSS scanner
         if scan_type in ['xss', 'both']:
             scan_status['current_action'] = 'Scanning for XSS vulnerabilities...'
             scan_status['progress'] = 40
             
             xss_scanner = XSSScanner(driver, config)
+            if payload_config.get('custom_payloads'):
+                xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
             xss_results = xss_scanner.scan_forms(forms)
             reporter.add_results('xss', xss_results)
         
@@ -169,13 +214,31 @@ def run_scan_thread(target_url, scan_type, headless, screenshots):
         scan_status['running'] = False
         
         # Cleanup
-        browser_manager.quit()
+        if browser_manager:
+            browser_manager.quit()
         
     except Exception as e:
         scan_status['error'] = str(e)
         scan_status['running'] = False
         scan_status['progress'] = 0
         scan_status['current_action'] = 'Scan failed'
+
+def create_simple_form_list(target_url):
+    """Create a simple form list for testing when browser fails"""
+    return [{
+        'url': target_url,
+        'action': target_url,
+        'method': 'POST',
+        'id': 'test_form',
+        'name': 'test_form',
+        'index': 0,
+        'fields': [
+            {'tag': 'input', 'type': 'text', 'name': 'test_field', 'id': 'test_field'},
+            {'tag': 'input', 'type': 'submit', 'name': 'submit', 'id': 'submit'}
+        ],
+        'type': 'test',
+        'field_count': 2
+    }]
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

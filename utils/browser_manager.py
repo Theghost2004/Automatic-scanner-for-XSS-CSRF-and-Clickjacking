@@ -22,15 +22,15 @@ class BrowserManager:
         
     def _detect_available_browser(self):
         """Detect which browser is available"""
+        # Try Firefox first for better Replit compatibility
         try:
-            # Try Chrome first
-            ChromeDriverManager().install()
-            return 'chrome'
+            GeckoDriverManager().install()
+            return 'firefox'
         except Exception:
             try:
-                # Try Firefox if Chrome fails
-                GeckoDriverManager().install()
-                return 'firefox'
+                # Try Chrome as fallback
+                ChromeDriverManager().install()
+                return 'chrome'
             except Exception:
                 raise Exception("No compatible browser found. Please install Chrome or Firefox.")
     
@@ -56,31 +56,41 @@ class BrowserManager:
         try:
             chrome_options = ChromeOptions()
             
-            # Basic options
-            if self.config.headless:
-                chrome_options.add_argument('--headless')
-            
-            # Security and performance options
+            # Enhanced Replit compatibility options
+            chrome_options.add_argument('--headless=new')  # New headless mode
             chrome_options.add_argument('--no-sandbox')
             chrome_options.add_argument('--disable-dev-shm-usage')
             chrome_options.add_argument('--disable-gpu')
             chrome_options.add_argument('--disable-web-security')
             chrome_options.add_argument('--allow-running-insecure-content')
             chrome_options.add_argument('--disable-features=VizDisplayCompositor')
+            chrome_options.add_argument('--disable-extensions')
+            chrome_options.add_argument('--disable-plugins')
+            chrome_options.add_argument('--disable-images')
+
+            chrome_options.add_argument('--disable-background-timer-throttling')
+            chrome_options.add_argument('--disable-backgrounding-occluded-windows')
+            chrome_options.add_argument('--disable-renderer-backgrounding')
+            chrome_options.add_argument('--single-process')
             
             # Window size
             chrome_options.add_argument('--window-size=1920,1080')
             
             # User agent
-            chrome_options.add_argument('--user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36')
+            chrome_options.add_argument('--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
             
             # Disable logging
             chrome_options.add_argument('--log-level=3')
             chrome_options.add_experimental_option('excludeSwitches', ['enable-logging'])
             chrome_options.add_experimental_option('useAutomationExtension', False)
             
-            # Create service
-            service = ChromeService(ChromeDriverManager().install())
+            # Create service with error handling
+            try:
+                service = ChromeService(ChromeDriverManager().install())
+            except Exception as service_error:
+                logging.error(f"ChromeDriverManager failed: {service_error}")
+                # Try system chromedriver
+                service = ChromeService()
             
             # Create driver
             driver = webdriver.Chrome(service=service, options=chrome_options)
