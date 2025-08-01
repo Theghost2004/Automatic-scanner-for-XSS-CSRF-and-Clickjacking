@@ -206,43 +206,56 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
             except:
                 pass
         
-        # Run XSS scanner (use fast scanner if no browser available)
+        # Run XSS scanner (prioritize fast scanner for reliability)
         if scan_type in ['xss', 'both']:
             scan_status['current_action'] = 'Scanning for XSS vulnerabilities...'
             scan_status['progress'] = 40
             
-            if driver:
-                # Use browser-based scanner if available
-                xss_scanner = XSSScanner(driver, config)
-                if payload_config.get('custom_payloads'):
-                    xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
-                xss_results = xss_scanner.scan_forms(forms)
-            else:
-                # Use fast HTTP-based scanner
+            try:
+                # Always use fast HTTP-based scanner for reliability
                 from scanner.fast_scanner import FastXSSScanner
                 xss_scanner = FastXSSScanner(config)
                 if payload_config.get('custom_payloads'):
                     xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
+                
+                print(f"Starting XSS scan on {len(forms)} forms...")
                 xss_results = xss_scanner.scan_forms(forms)
-            
-            reporter.add_results('xss', xss_results)
+                print(f"XSS scan completed with {len(xss_results)} results")
+                
+                reporter.add_results('xss', xss_results)
+                
+                # Update progress
+                scan_status['progress'] = 60
+                scan_status['current_action'] = 'XSS scan completed successfully'
+                
+            except Exception as xss_error:
+                print(f"XSS scanner error: {xss_error}")
+                scan_status['current_action'] = f'XSS scan error: {str(xss_error)}'
+                # Continue to CSRF scanning even if XSS fails
         
         # Run CSRF scanner
         if scan_type in ['csrf', 'both']:
             scan_status['current_action'] = 'Scanning for CSRF vulnerabilities...'
             scan_status['progress'] = 70
             
-            if driver:
-                # Use browser-based scanner if available
-                csrf_scanner = CSRFScanner(driver, config)
-                csrf_results = csrf_scanner.scan_forms(forms)
-            else:
-                # Use fast HTTP-based scanner
+            try:
+                # Always use fast HTTP-based scanner for reliability
                 from scanner.fast_scanner import FastCSRFScanner
                 csrf_scanner = FastCSRFScanner(config)
+                
+                print(f"Starting CSRF scan on {len(forms)} forms...")
                 csrf_results = csrf_scanner.scan_forms(forms)
-            
-            reporter.add_results('csrf', csrf_results)
+                print(f"CSRF scan completed with {len(csrf_results)} results")
+                
+                reporter.add_results('csrf', csrf_results)
+                
+                # Update progress
+                scan_status['progress'] = 85
+                scan_status['current_action'] = 'CSRF scan completed successfully'
+                
+            except Exception as csrf_error:
+                print(f"CSRF scanner error: {csrf_error}")
+                scan_status['current_action'] = f'CSRF scan error: {str(csrf_error)}'
         
         # Finalize results
         scan_status['current_action'] = 'Generating report...'

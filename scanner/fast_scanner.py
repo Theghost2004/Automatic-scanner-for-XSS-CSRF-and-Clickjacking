@@ -13,8 +13,15 @@ from colorama import Fore, Style
 class FastXSSScanner:
     """Lightweight XSS scanner using HTTP requests only"""
     
-    def __init__(self, config):
-        self.config = config
+    def __init__(self, config=None):
+        # Handle config properly
+        if config is None:
+            self.config = {'threads': 1, 'timeout': 10}
+        elif hasattr(config, '__dict__'):
+            self.config = config.__dict__
+        else:
+            self.config = config
+        
         self.session = requests.Session()
         self.session.headers.update({
             'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
@@ -177,8 +184,15 @@ class FastXSSScanner:
 class FastCSRFScanner:
     """Lightweight CSRF scanner using HTTP requests only"""
     
-    def __init__(self, config):
-        self.config = config
+    def __init__(self, config=None):
+        # Handle config properly
+        if config is None:
+            self.config = {'threads': 1, 'timeout': 10}
+        elif hasattr(config, '__dict__'):
+            self.config = config.__dict__
+        else:
+            self.config = config
+        
         self.session = requests.Session()
         self.session.headers.update({
             'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
