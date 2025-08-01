@@ -240,6 +240,11 @@ function checkScanStatus() {
     .then(data => {
         updateProgress(data.progress, data.current_action);
         
+        // Update live log if available
+        if (data.live_log && data.live_log.length > 0) {
+            updateLiveLog(data.live_log);
+        }
+        
         if (!data.running) {
             isScanning = false;
             stopStatusPolling();
@@ -260,6 +265,61 @@ function checkScanStatus() {
         console.error('Error checking scan status:', error);
         // Don't stop polling on network errors, just continue
     });
+}
+
+function updateLiveLog(logEntries) {
+    // Create live log container if it doesn't exist
+    let logContainer = document.getElementById('liveLogContainer');
+    if (!logContainer) {
+        // Add to progress container
+        const progressContainer = document.getElementById('progressContainer');
+        if (progressContainer) {
+            const logHtml = `
+                <div class="mt-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">Live Progress</small>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleLiveLog()" type="button">
+                            <i class="fas fa-terminal"></i> Show Log
+                        </button>
+                    </div>
+                    <div id="liveLogContainer" class="mt-2 p-2 bg-dark text-light rounded" style="height: 120px; overflow-y: auto; font-family: monospace; font-size: 0.8em; display: none;">
+                        <div id="liveLogContent"><!-- Live log entries --></div>
+                    </div>
+                </div>
+            `;
+            progressContainer.insertAdjacentHTML('beforeend', logHtml);
+            logContainer = document.getElementById('liveLogContainer');
+        }
+    }
+    
+    const logContent = document.getElementById('liveLogContent');
+    if (logContent && logEntries.length > 0) {
+        logContent.innerHTML = logEntries.map(entry => 
+            `<div style="margin-bottom: 2px; color: #00ff00; font-size: 0.85em;">${escapeHtml(entry)}</div>`
+        ).join('');
+        
+        // Auto-scroll to bottom if visible
+        if (logContainer && logContainer.style.display !== 'none') {
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+    }
+}
+
+function toggleLiveLog() {
+    const logContainer = document.getElementById('liveLogContainer');
+    const button = event.target.closest('button');
+    
+    if (logContainer) {
+        if (logContainer.style.display === 'none' || !logContainer.style.display) {
+            logContainer.style.display = 'block';
+            if (button) button.innerHTML = '<i class="fas fa-terminal"></i> Hide Log';
+            // Scroll to bottom when showing
+            logContainer.scrollTop = logContainer.scrollHeight;
+        } else {
+            logContainer.style.display = 'none';
+            if (button) button.innerHTML = '<i class="fas fa-terminal"></i> Show Log';
+        }
+    }
 }
 
 function updateProgress(progress, action) {

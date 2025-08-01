@@ -1,1 +1,149 @@
-[]
+[
+  {
+    "id": 1754072232,
+    "timestamp": "2025-08-01T18:17:12.131020",
+    "target_url": "https://chitkara.edu.in",
+    "scan_type": "both",
+    "duration": 13.840984344482422,
+    "total_vulnerabilities": 0,
+    "xss_count": 0,
+    "csrf_count": 0,
+    "status": "completed",
+    "results": {
+      "xss": [],
+      "csrf": [
+        {
+          "type": "CSRF Protection Missing",
+          "url": "https://chitkara.edu.in",
+          "form_action": "https://chitkara.edu.in",
+          "severity": "High",
+          "description": "No CSRF protection tokens found in form",
+          "recommendation": "Implement CSRF tokens for state-changing operations"
+        },
+        {
+          "type": "CSRF Protection Missing",
+          "url": "https://chitkara.edu.in",
+          "form_action": "https://www.chitkara.edu.in/wp-content/themes/chitkara/esend_inner.php",
+          "severity": "High",
+          "description": "No CSRF protection tokens found in form",
+          "recommendation": "Implement CSRF tokens for state-changing operations"
+        }
+      ],
+      "scan_info": {
+        "timestamp": "2025-08-01T18:17:02.292567",
+        "scanner_version": "1.0.0"
+      }
+    },
+    "custom_payloads_used": false
+  },
+  {
+    "id": 1754072203,
+    "timestamp": "2025-08-01T18:16:43.596604",
+    "target_url": "http://testphp.vulnweb.com/",
+    "scan_type": "both",
+    "duration": 4.537593364715576,
+    "total_vulnerabilities": 0,
+    "xss_count": 0,
+    "csrf_count": 0,
+    "status": "completed",
+    "results": {
+      "xss": [
+        {
+          "type": "Reflected XSS (Fast Scan)",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "payload": {
+            "name": "Basic Script Alert",
+            "payload": "<script>alert(\"XSS\")</script>",
+            "description": "Basic JavaScript alert payload"
+          },
+          "fields": [
+            "searchFor"
+          ],
+          "severity": "High",
+          "description": "XSS payload reflected in response: Basic Script Alert",
+          "method": "POST"
+        },
+        {
+          "type": "Reflected XSS (Fast Scan)",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "payload": {
+            "name": "Image Error Handler",
+            "payload": "<img src=x onerror=alert(\"XSS\")>",
+            "description": "Image tag with error handler"
+          },
+          "fields": [
+            "searchFor"
+          ],
+          "severity": "High",
+          "description": "XSS payload reflected in response: Image Error Handler",
+          "method": "POST"
+        },
+        {
+          "type": "Reflected XSS (Fast Scan)",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "payload": {
+            "name": "SVG Onload",
+            "payload": "<svg onload=alert(\"XSS\")>",
+            "description": "SVG tag with onload event"
+          },
+          "fields": [
+            "searchFor"
+          ],
+          "severity": "High",
+          "description": "XSS payload reflected in response: SVG Onload",
+          "method": "POST"
+        },
+        {
+          "type": "Reflected XSS (Fast Scan)",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "payload": {
+            "name": "JavaScript URL",
+            "payload": "javascript:alert(\"XSS\")",
+            "description": "JavaScript protocol handler"
+          },
+          "fields": [
+            "searchFor"
+          ],
+          "severity": "High",
+          "description": "XSS payload reflected in response: JavaScript URL",
+          "method": "POST"
+        },
+        {
+          "type": "Reflected XSS (Fast Scan)",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "payload": {
+            "name": "Event Handler Injection",
+            "payload": "\" onmouseover=alert(\"XSS\") \"",
+            "description": "Attribute injection with event handler"
+          },
+          "fields": [
+            "searchFor"
+          ],
+          "severity": "High",
+          "description": "XSS payload reflected in response: Event Handler Injection",
+          "method": "POST"
+        }
+      ],
+      "csrf": [
+        {
+          "type": "CSRF Protection Missing",
+          "url": "http://testphp.vulnweb.com/",
+          "form_action": "http://testphp.vulnweb.com/search.php?test=query",
+          "severity": "High",
+          "description": "No CSRF protection tokens found in form",
+          "recommendation": "Implement CSRF tokens for state-changing operations"
+        }
+      ],
+      "scan_info": {
+        "timestamp": "2025-08-01T18:16:40.730718",
+        "scanner_version": "1.0.0"
+      }
+    },
+    "custom_payloads_used": false
+  }
+]
