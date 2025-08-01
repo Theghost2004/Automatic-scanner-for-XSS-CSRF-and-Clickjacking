@@ -35,9 +35,9 @@
                     </div>
                     <div class="card-body">
                         <div class="row text-center">
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <div class="stat-card">
-                                    <h2 class="text-danger">{{ results.xss|length + results.csrf|length }}</h2>
+                                    <h2 class="text-danger">{{ results.xss|length + results.csrf|length + (results.clickjacking|length if results.clickjacking else 0) }}</h2>
                                     <p class="text-muted">Total Vulnerabilities</p>
                                 </div>
                             </div>
@@ -53,7 +53,13 @@
                                     <p class="text-muted">CSRF Vulnerabilities</p>
                                 </div>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
+                                <div class="stat-card">
+                                    <h2 class="text-primary">{{ results.clickjacking|length if results.clickjacking else 0 }}</h2>
+                                    <p class="text-muted">Clickjacking Issues</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
                                 <div class="stat-card">
                                     <small class="text-muted">Scan Time</small>
                                     <p>{{ results.scan_info.timestamp[:19] }}</p>
@@ -158,8 +164,54 @@
         </div>
         {% endif %}
 
+        <!-- Clickjacking Vulnerabilities -->
+        {% if results.clickjacking %}
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-window-restore text-primary"></i> Clickjacking Vulnerabilities ({{ results.clickjacking|length }})</h3>
+                    </div>
+                    <div class="card-body">
+                        {% for vuln in results.clickjacking %}
+                        <div class="vulnerability-item mb-4">
+                            <div class="vuln-header d-flex justify-content-between align-items-center">
+                                <h5>
+                                    <span class="badge severity-{{ vuln.severity|lower }}">{{ vuln.severity }}</span>
+                                    {{ vuln.type }}
+                                </h5>
+                                <small class="text-muted">#{{ loop.index }}</small>
+                            </div>
+                            <div class="vuln-details">
+                                <p><strong>URL:</strong> <code>{{ vuln.url }}</code></p>
+                                <p><strong>Description:</strong> {{ vuln.description }}</p>
+                                <p><strong>Recommendation:</strong> {{ vuln.recommendation }}</p>
+                                {% if vuln.details %}
+                                <div class="mt-2">
+                                    <p><strong>Missing Protections:</strong></p>
+                                    <ul>
+                                        {% for protection in vuln.details.missing_protections %}
+                                        <li>{{ protection }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    <p><strong>Current Headers:</strong></p>
+                                    <ul>
+                                        <li><strong>X-Frame-Options:</strong> {{ vuln.details.x_frame_options }}</li>
+                                        <li><strong>CSP frame-ancestors:</strong> {{ vuln.details.csp_frame_ancestors }}</li>
+                                    </ul>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Recommendations -->
-        {% if results.xss or results.csrf %}
+        {% if results.xss or results.csrf or results.clickjacking %}
         <div class="row mt-4">
             <div class="col-12">
                 <div class="card recommendations-card">
@@ -168,7 +220,7 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <h5>XSS Prevention:</h5>
                                 <ul>
                                     <li>Implement proper input validation and output encoding</li>
@@ -177,13 +229,22 @@
                                     <li>Use HTTP-only and Secure flags for cookies</li>
                                 </ul>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-4">
                                 <h5>CSRF Prevention:</h5>
                                 <ul>
                                     <li>Implement CSRF tokens for all state-changing operations</li>
                                     <li>Use SameSite cookie attributes</li>
                                     <li>Validate referrer headers</li>
                                     <li>Use double-submit cookie patterns</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Clickjacking Prevention:</h5>
+                                <ul>
+                                    <li>Set X-Frame-Options header to DENY or SAMEORIGIN</li>
+                                    <li>Use Content-Security-Policy frame-ancestors directive</li>
+                                    <li>Implement frame-busting JavaScript (backup only)</li>
+                                    <li>Use modern iframe sandbox attributes</li>
                                 </ul>
                             </div>
                         </div>

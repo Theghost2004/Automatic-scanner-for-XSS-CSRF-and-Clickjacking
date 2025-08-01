@@ -21,11 +21,11 @@ from colorama import Fore, Style
 def print_banner():
     """Print the application banner"""
     banner = f"""
-{Fore.CYAN}⚔️  Advanced XSS & CSRF Vulnerability Scanner{Style.RESET_ALL}
-{Fore.GREEN}================================================{Style.RESET_ALL}
+{Fore.CYAN}⚔️  Advanced XSS, CSRF & Clickjacking Vulnerability Scanner{Style.RESET_ALL}
+{Fore.GREEN}========================================================{Style.RESET_ALL}
 {Fore.YELLOW}A fully automated security testing tool{Style.RESET_ALL}
 {Fore.RED}⚠️  For educational and authorized testing only!{Style.RESET_ALL}
-{Fore.GREEN}================================================{Style.RESET_ALL}
+{Fore.GREEN}========================================================{Style.RESET_ALL}
 """
     print(banner)
 
@@ -34,7 +34,7 @@ def main():
     colorama.init()
     print_banner()
     
-    parser = argparse.ArgumentParser(description='Advanced XSS & CSRF Vulnerability Scanner')
+    parser = argparse.ArgumentParser(description='Advanced XSS, CSRF & Clickjacking Vulnerability Scanner')
     parser.add_argument('--url', '-u', type=str, help='Target URL to scan')
     parser.add_argument('--mode', '-m', choices=['xss', 'csrf', 'both'], default='both',
                        help='Scan mode: xss, csrf, or both (default: both)')

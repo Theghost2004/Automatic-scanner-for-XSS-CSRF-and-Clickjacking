@@ -1,19 +1,19 @@
-# Advanced XSS & CSRF Vulnerability Scanner
+# Advanced XSS, CSRF & Clickjacking Vulnerability Scanner
 
 ## Overview
 
-This is a comprehensive security testing tool designed to automatically detect XSS (Cross-Site Scripting) and CSRF (Cross-Site Request Forgery) vulnerabilities in web applications. The scanner uses headless browser automation to simulate real user interactions and discover security flaws through automated form discovery, payload injection, and vulnerability analysis. It features both a command-line interface and a Flask-based web UI for ease of use.
+This is a comprehensive security testing tool designed to automatically detect XSS (Cross-Site Scripting), CSRF (Cross-Site Request Forgery), and clickjacking vulnerabilities in web applications. The scanner uses headless browser automation to simulate real user interactions and discover security flaws through automated form discovery, payload injection, and vulnerability analysis. It features both a command-line interface and a Flask-based web UI for ease of use.
 
 ## Recent Changes
 
-- **Fixed payload format compatibility issues**: Resolved errors with custom payload handling in XSS scanner
-- **Added file upload functionality**: Users can now upload payload files (.txt, .lst, .json) for custom testing
-- **Enhanced VS Code compatibility**: Added complete VS Code workspace configuration with launch settings
-- **Improved error handling**: Better fallback mechanisms when browser automation fails
-- **Added HTTP-based scanning**: Fallback to HTTP requests when Selenium WebDriver fails
-- **Created fast scanning mode**: New HTTP-only scanner for 5-10x faster performance in VS Code
-- **Added performance optimization**: Fast runner script (`run_fast.py`) for development environments
-- **Enhanced VS Code integration**: Optimized launch configurations and debugging settings
+- **Added clickjacking detection**: Comprehensive clickjacking vulnerability scanner with X-Frame-Options and CSP frame-ancestors checks
+- **Enhanced security coverage**: Now detects XSS, CSRF, and clickjacking vulnerabilities in a single comprehensive scan
+- **Updated web interface**: All HTML templates now reflect clickjacking scanning capability with detailed results display
+- **Real-time progress tracking**: Live log system shows clickjacking scan progress alongside XSS and CSRF detection
+- **Fast HTTP-based scanning**: Clickjacking scanner uses lightweight HTTP requests for optimal performance
+- **Complete vulnerability reporting**: Results include detailed clickjacking protection analysis and security recommendations
+- **Enhanced VS Code compatibility**: Full integration with existing fast scanning infrastructure
+- **Comprehensive scan history**: Clickjacking results integrated into scan history and analytics dashboard
 
 ## User Preferences
 

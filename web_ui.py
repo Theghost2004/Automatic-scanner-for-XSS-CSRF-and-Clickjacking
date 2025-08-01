@@ -313,6 +313,28 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
                 print(f"CSRF scanner error: {csrf_error}")
                 scan_status['current_action'] = f'CSRF scan error: {str(csrf_error)}'
         
+        # Run Clickjacking scanner
+        scan_status['current_action'] = 'Scanning for clickjacking vulnerabilities...'
+        scan_status['progress'] = 85
+        
+        try:
+            from scanner.fast_scanner import FastClickjackingScanner
+            clickjacking_scanner = FastClickjackingScanner(target_url, timeout=10)
+            
+            add_to_live_log("Starting clickjacking scan...")
+            clickjacking_results = clickjacking_scanner.scan()
+            add_to_live_log(f"Clickjacking scan completed with {len(clickjacking_results)} results")
+            
+            reporter.add_results('clickjacking', clickjacking_results)
+            
+            # Update progress
+            scan_status['progress'] = 92
+            scan_status['current_action'] = 'Clickjacking scan completed successfully'
+            
+        except Exception as clickjacking_error:
+            print(f"Clickjacking scanner error: {clickjacking_error}")
+            scan_status['current_action'] = f'Clickjacking scan error: {str(clickjacking_error)}'
+        
         # Finalize results
         scan_status['current_action'] = 'Generating report...'
         scan_status['progress'] = 90

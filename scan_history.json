@@ -1,5 +1,42 @@
 [
   {
+    "id": 1754072421,
+    "timestamp": "2025-08-01T18:20:21.374405",
+    "target_url": "https://chitkara.edu.in",
+    "scan_type": "both",
+    "duration": 12.948090076446533,
+    "total_vulnerabilities": 0,
+    "xss_count": 0,
+    "csrf_count": 0,
+    "status": "completed",
+    "results": {
+      "xss": [],
+      "csrf": [
+        {
+          "type": "CSRF Protection Missing",
+          "url": "https://chitkara.edu.in",
+          "form_action": "https://chitkara.edu.in",
+          "severity": "High",
+          "description": "No CSRF protection tokens found in form",
+          "recommendation": "Implement CSRF tokens for state-changing operations"
+        },
+        {
+          "type": "CSRF Protection Missing",
+          "url": "https://chitkara.edu.in",
+          "form_action": "https://www.chitkara.edu.in/wp-content/themes/chitkara/esend_inner.php",
+          "severity": "High",
+          "description": "No CSRF protection tokens found in form",
+          "recommendation": "Implement CSRF tokens for state-changing operations"
+        }
+      ],
+      "scan_info": {
+        "timestamp": "2025-08-01T18:20:12.274424",
+        "scanner_version": "1.0.0"
+      }
+    },
+    "custom_payloads_used": false
+  },
+  {
     "id": 1754072232,
     "timestamp": "2025-08-01T18:17:12.131020",
     "target_url": "https://chitkara.edu.in",
