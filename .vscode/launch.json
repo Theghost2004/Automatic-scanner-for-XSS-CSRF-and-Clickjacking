@@ -2,6 +2,15 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Run Web Interface (Fast)",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_fast.py",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "cwd": "${workspaceFolder}"
+        },
+        {
             "name": "Run Web Interface",
             "type": "python",
             "request": "launch",

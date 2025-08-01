@@ -161,30 +161,33 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
         forms = []
         
         try:
-            # Initialize browser manager
-            browser_manager = BrowserManager(config)
-            driver = browser_manager.get_driver()
-            
-            # Update status
-            scan_status['current_action'] = 'Discovering forms...'
-            scan_status['progress'] = 20
-            
-            # Initialize form discovery
-            form_discovery = FormDiscovery(driver)
-            forms = form_discovery.discover_forms(target_url)
-            
-        except Exception as browser_error:
-            # Browser failed, try HTTP-based approach
-            scan_status['current_action'] = 'Browser failed, trying HTTP-based scanning...'
+            # Start with HTTP-based discovery for faster performance
+            scan_status['current_action'] = 'Discovering forms with HTTP...'
             scan_status['progress'] = 15
             
-            try:
-                from scanner.http_form_discovery import HTTPFormDiscovery
-                http_discovery = HTTPFormDiscovery()
-                forms = http_discovery.discover_forms(target_url)
-            except ImportError:
-                # Create simple HTTP-based form discovery
-                forms = create_simple_form_list(target_url)
+            from scanner.http_form_discovery import HTTPFormDiscovery
+            http_discovery = HTTPFormDiscovery()
+            forms = http_discovery.discover_forms(target_url)
+            
+            # If forms found, optionally use browser for complex testing
+            if forms and scan_type in ['xss', 'both']:
+                try:
+                    scan_status['current_action'] = 'Initializing browser for XSS testing...'
+                    scan_status['progress'] = 25
+                    browser_manager = BrowserManager(config)
+                    driver = browser_manager.get_driver()
+                except Exception as browser_error:
+                    print(f"Browser initialization failed: {browser_error}")
+                    driver = None
+            else:
+                driver = None
+                
+        except Exception as discovery_error:
+            # Fallback to simple form discovery
+            scan_status['current_action'] = 'Using fallback form discovery...'
+            scan_status['progress'] = 20
+            forms = create_simple_form_list(target_url)
+            driver = None
         
         if not forms:
             scan_status['error'] = 'No forms found on the target URL'
@@ -203,15 +206,25 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
             except:
                 pass
         
-        # Run XSS scanner
+        # Run XSS scanner (use fast scanner if no browser available)
         if scan_type in ['xss', 'both']:
             scan_status['current_action'] = 'Scanning for XSS vulnerabilities...'
             scan_status['progress'] = 40
             
-            xss_scanner = XSSScanner(driver, config)
-            if payload_config.get('custom_payloads'):
-                xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
-            xss_results = xss_scanner.scan_forms(forms)
+            if driver:
+                # Use browser-based scanner if available
+                xss_scanner = XSSScanner(driver, config)
+                if payload_config.get('custom_payloads'):
+                    xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
+                xss_results = xss_scanner.scan_forms(forms)
+            else:
+                # Use fast HTTP-based scanner
+                from scanner.fast_scanner import FastXSSScanner
+                xss_scanner = FastXSSScanner(config)
+                if payload_config.get('custom_payloads'):
+                    xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
+                xss_results = xss_scanner.scan_forms(forms)
+            
             reporter.add_results('xss', xss_results)
         
         # Run CSRF scanner
@@ -219,8 +232,16 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
             scan_status['current_action'] = 'Scanning for CSRF vulnerabilities...'
             scan_status['progress'] = 70
             
-            csrf_scanner = CSRFScanner(driver, config)
-            csrf_results = csrf_scanner.scan_forms(forms)
+            if driver:
+                # Use browser-based scanner if available
+                csrf_scanner = CSRFScanner(driver, config)
+                csrf_results = csrf_scanner.scan_forms(forms)
+            else:
+                # Use fast HTTP-based scanner
+                from scanner.fast_scanner import FastCSRFScanner
+                csrf_scanner = FastCSRFScanner(config)
+                csrf_results = csrf_scanner.scan_forms(forms)
+            
             reporter.add_results('csrf', csrf_results)
         
         # Finalize results

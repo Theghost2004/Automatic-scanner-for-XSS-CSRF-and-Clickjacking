@@ -41,12 +41,18 @@ pip install selenium beautifulsoup4 flask requests colorama webdriver-manager tr
 
 ### Web Interface
 
-1. Start the web server:
+1. **Fast Mode (Recommended for VS Code)**:
    ```bash
-   python web_ui.py
+   python run_fast.py
+   ```
+   Uses HTTP-based scanning for faster performance without browser overhead.
+
+2. **Full Mode (Browser-based)**:
+   ```bash
+   python run.py
    ```
 
-2. Open your browser and navigate to `http://localhost:5000`
+3. Open your browser and navigate to `http://localhost:5000`
 
 3. Configure your scan:
    - Enter target URL

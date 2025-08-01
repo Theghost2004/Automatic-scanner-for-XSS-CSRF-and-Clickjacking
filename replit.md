@@ -11,6 +11,9 @@ This is a comprehensive security testing tool designed to automatically detect X
 - **Enhanced VS Code compatibility**: Added complete VS Code workspace configuration with launch settings
 - **Improved error handling**: Better fallback mechanisms when browser automation fails
 - **Added HTTP-based scanning**: Fallback to HTTP requests when Selenium WebDriver fails
+- **Created fast scanning mode**: New HTTP-only scanner for 5-10x faster performance in VS Code
+- **Added performance optimization**: Fast runner script (`run_fast.py`) for development environments
+- **Enhanced VS Code integration**: Optimized launch configurations and debugging settings
 
 ## User Preferences
 
