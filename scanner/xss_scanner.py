@@ -93,12 +93,12 @@ class XSSScanner:
                         'payload': payload,
                         'fields': filled_fields,
                         'severity': self._get_severity(payload),
-                        'description': f"XSS payload reflected in response: {payload['name']}"
+                        'description': f"XSS payload reflected in response: {payload.get('name', 'Custom Payload') if isinstance(payload, dict) else 'Custom Payload'}"
                     }
                     vulnerabilities.append(vulnerability)
                     
                     print(f"{Fore.RED}🚨 REFLECTED XSS FOUND!{Style.RESET_ALL}")
-                    print(f"   Payload: {payload['name']}")
+                    print(f"   Payload: {payload.get('name', 'Custom Payload') if isinstance(payload, dict) else 'Custom Payload'}")
                     print(f"   Fields: {', '.join(filled_fields)}")
                     
                     # Take screenshot if enabled
@@ -155,12 +155,12 @@ class XSSScanner:
                         'payload': payload,
                         'fields': filled_fields,
                         'severity': 'High',
-                        'description': f"Stored XSS payload found: {payload['name']}"
+                        'description': f"Stored XSS payload found: {payload.get('name', 'Custom Payload') if isinstance(payload, dict) else 'Custom Payload'}"
                     }
                     vulnerabilities.append(vulnerability)
                     
                     print(f"{Fore.RED}🚨 STORED XSS FOUND!{Style.RESET_ALL}")
-                    print(f"   Payload: {payload['name']}")
+                    print(f"   Payload: {payload.get('name', 'Custom Payload') if isinstance(payload, dict) else 'Custom Payload'}")
                     print(f"   Fields: {', '.join(filled_fields)}")
                     
                     # Take screenshot if enabled
@@ -205,9 +205,15 @@ class XSSScanner:
                     if field_type in ['hidden', 'submit', 'button', 'reset']:
                         continue
                     
+                    # Handle both dict and string payload formats
+                    if isinstance(payload, dict):
+                        payload_text = payload.get('payload', str(payload))
+                    else:
+                        payload_text = str(payload)
+                    
                     # Clear and fill the field
                     field.clear()
-                    field.send_keys(payload['payload'])
+                    field.send_keys(payload_text)
                     filled_fields.append(field_name or f"field_{len(filled_fields)}")
                     
                 except Exception as e:
@@ -236,14 +242,18 @@ class XSSScanner:
         """Check if XSS payload is reflected in the page"""
         try:
             page_source = self.driver.page_source.lower()
-            payload_text = payload['payload'].lower()
+            # Handle both dict and string payload formats
+            if isinstance(payload, dict):
+                payload_text = payload.get('payload', str(payload)).lower()
+            else:
+                payload_text = str(payload).lower()
             
             # Check for direct reflection
             if payload_text in page_source:
                 return True
             
             # Check for partial reflection (without encoding)
-            payload_content = payload['payload'].replace('<', '').replace('>', '').replace('"', '').lower()
+            payload_content = payload_text.replace('<', '').replace('>', '').replace('"', '').lower()
             if payload_content in page_source and len(payload_content) > 5:
                 return True
             
@@ -270,7 +280,11 @@ class XSSScanner:
     
     def _get_severity(self, payload):
         """Determine severity based on payload type"""
-        payload_text = payload['payload'].lower()
+        # Handle both dict and string payload formats
+        if isinstance(payload, dict):
+            payload_text = payload.get('payload', str(payload)).lower()
+        else:
+            payload_text = str(payload).lower()
         
         if 'document.cookie' in payload_text or 'document.domain' in payload_text:
             return 'Critical'

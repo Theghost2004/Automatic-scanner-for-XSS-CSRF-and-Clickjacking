@@ -1,0 +1,25 @@
+{
+    "python.defaultInterpreterPath": "./venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "files.associations": {
+        "*.py": "python",
+        "*.html": "html",
+        "*.css": "css",
+        "*.js": "javascript"
+    },
+    "python.linting.enabled": true,
+    "python.linting.pylintEnabled": false,
+    "python.linting.flake8Enabled": true,
+    "python.formatting.provider": "black",
+    "editor.formatOnSave": true,
+    "files.exclude": {
+        "**/__pycache__": true,
+        "**/*.pyc": true,
+        "**/logs/*.log": true,
+        "**/reports/*.html": true,
+        "**/reports/*.json": true,
+        "**/reports/*.csv": true,
+        "**/screenshots/*.png": true
+    },
+    "python.envFile": "${workspaceFolder}/.env"
+}

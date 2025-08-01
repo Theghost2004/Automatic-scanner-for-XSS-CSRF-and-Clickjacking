@@ -38,7 +38,7 @@
                         <h3><i class="fas fa-cogs"></i> Scan Configuration</h3>
                     </div>
                     <div class="card-body">
-                        <form id="scanForm">
+                        <form id="scanForm" enctype="multipart/form-data">
                             <!-- Target URL -->
                             <div class="mb-3">
                                 <label for="target_url" class="form-label">
@@ -90,6 +90,15 @@
                                 <button type="button" class="btn btn-outline-info btn-sm mt-2" onclick="showDefaultPayloads()">
                                     <i class="fas fa-eye"></i> View Default Payloads
                                 </button>
+                            </div>
+
+                            <!-- Payload File Upload -->
+                            <div class="mb-3">
+                                <label for="payload_file" class="form-label">
+                                    <i class="fas fa-file-upload"></i> Upload Payload File (Optional)
+                                </label>
+                                <input class="form-control" type="file" id="payload_file" name="payload_file" accept=".txt,.lst,.json">
+                                <div class="form-text">Upload a text file containing XSS payloads (one per line). Supports .txt, .lst, and .json files.</div>
                             </div>
 
                             <!-- Options -->

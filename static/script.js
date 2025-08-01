@@ -82,7 +82,8 @@ function startScan() {
         return;
     }
     
-    const formData = new FormData(document.getElementById('scanForm'));
+    const form = document.getElementById('scanForm');
+    const formData = new FormData(form);
     const targetUrl = formData.get('target_url').trim();
     
     if (!targetUrl) {
@@ -95,11 +96,18 @@ function startScan() {
         return;
     }
     
+    // Check if file is uploaded and validate
+    const payloadFile = formData.get('payload_file');
+    if (payloadFile && payloadFile.size > 1024 * 1024) { // 1MB limit
+        showAlert('Payload file too large. Maximum size is 1MB.', 'danger');
+        return;
+    }
+    
     // Disable form and show loading state
     setFormState(false);
     showScanningState();
     
-    // Start the scan
+    // Start the scan with file upload support
     fetch('/start_scan', {
         method: 'POST',
         body: formData

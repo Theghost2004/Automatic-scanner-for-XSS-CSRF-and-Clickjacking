@@ -49,6 +49,7 @@ def start_scan():
     headless = request.form.get('headless') == 'on'
     screenshots = request.form.get('screenshots') == 'on'
     custom_payloads = request.form.get('custom_payloads', '').strip()
+    payload_file = request.files.get('payload_file')
     
     if not target_url:
         return jsonify({'error': 'Target URL is required'}), 400
@@ -66,10 +67,28 @@ def start_scan():
         'error': None
     }
     
+    # Process file upload if provided
+    file_payloads = ""
+    if payload_file and payload_file.filename:
+        try:
+            file_content = payload_file.read().decode('utf-8')
+            file_payloads = file_content.strip()
+        except Exception as e:
+            return jsonify({'error': f'Error reading payload file: {str(e)}'}), 400
+    
+    # Combine custom payloads and file payloads
+    combined_payloads = ""
+    if custom_payloads and file_payloads:
+        combined_payloads = custom_payloads + "\n" + file_payloads
+    elif custom_payloads:
+        combined_payloads = custom_payloads
+    elif file_payloads:
+        combined_payloads = file_payloads
+
     # Start scan in background thread
     scan_thread = threading.Thread(
         target=run_scan_thread,
-        args=(target_url, scan_type, headless, screenshots, custom_payloads)
+        args=(target_url, scan_type, headless, screenshots, combined_payloads)
     )
     scan_thread.daemon = True
     scan_thread.start()

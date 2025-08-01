@@ -4,6 +4,14 @@
 
 This is a comprehensive security testing tool designed to automatically detect XSS (Cross-Site Scripting) and CSRF (Cross-Site Request Forgery) vulnerabilities in web applications. The scanner uses headless browser automation to simulate real user interactions and discover security flaws through automated form discovery, payload injection, and vulnerability analysis. It features both a command-line interface and a Flask-based web UI for ease of use.
 
+## Recent Changes
+
+- **Fixed payload format compatibility issues**: Resolved errors with custom payload handling in XSS scanner
+- **Added file upload functionality**: Users can now upload payload files (.txt, .lst, .json) for custom testing
+- **Enhanced VS Code compatibility**: Added complete VS Code workspace configuration with launch settings
+- **Improved error handling**: Better fallback mechanisms when browser automation fails
+- **Added HTTP-based scanning**: Fallback to HTTP requests when Selenium WebDriver fails
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
