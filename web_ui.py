@@ -5,10 +5,12 @@ Flask-based web interface for easier interaction
 
 import json
 import threading
+import time
 from flask import Flask, render_template, request, jsonify, send_file
 from werkzeug.utils import secure_filename
 import os
 from datetime import datetime
+from scanner.scan_history import ScanHistory
 from scanner.xss_scanner import XSSScanner
 from scanner.csrf_scanner import CSRFScanner
 from scanner.form_discovery import FormDiscovery
@@ -25,8 +27,12 @@ scan_status = {
     'progress': 0,
     'current_action': '',
     'results': None,
-    'error': None
+    'error': None,
+    'live_log': []
 }
+
+# Initialize scan history
+scan_history = ScanHistory()
 
 @app.route('/')
 def index():
@@ -97,8 +103,11 @@ def start_scan():
 
 @app.route('/scan_status')
 def get_scan_status():
-    """Get current scan status"""
-    return jsonify(scan_status)
+    """Get current scan status with live log"""
+    status_data = scan_status.copy()
+    # Include recent log entries for real-time display
+    status_data['live_log'] = scan_status.get('live_log', [])[-10:]  # Last 10 entries
+    return jsonify(status_data)
 
 @app.route('/results')
 def results():
@@ -140,14 +149,60 @@ def download_report(format):
     
     return send_file(filepath, as_attachment=True, download_name=filename)
 
+@app.route('/history')
+def history():
+    """Show scan history page"""
+    stats = scan_history.get_statistics()
+    scans = scan_history.get_recent_scans(20)  # Get last 20 scans
+    return render_template('history.html', stats=stats, scans=scans)
+
+@app.route('/scan_details/<int:scan_id>')
+def scan_details(scan_id):
+    """Get detailed information about a specific scan"""
+    scan = scan_history.get_scan_by_id(scan_id)
+    if scan:
+        return jsonify(scan)
+    else:
+        return jsonify({'error': 'Scan not found'}), 404
+
+@app.route('/clear_history', methods=['POST'])
+def clear_history():
+    """Clear all scan history"""
+    try:
+        scan_history.clear_history()
+        return jsonify({'success': True})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/live_log')
+def live_log():
+    """Get live log entries"""
+    return jsonify({'log': scan_status.get('live_log', [])})
+
+def add_to_live_log(message):
+    """Add message to live log with timestamp"""
+    global scan_status
+    timestamp = datetime.now().strftime("%H:%M:%S")
+    log_entry = f"[{timestamp}] {message}"
+    scan_status['live_log'].append(log_entry)
+    # Keep only last 50 log entries
+    scan_status['live_log'] = scan_status['live_log'][-50:]
+    print(log_entry)  # Also print to console
+
 def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payloads=""):
     """Run the vulnerability scan in a separate thread"""
     global scan_status
+    
+    scan_start_time = time.time()
     
     try:
         # Update status
         scan_status['current_action'] = 'Setting up browser...'
         scan_status['progress'] = 10
+        scan_status['live_log'] = []
+        
+        add_to_live_log(f"Starting scan of {target_url}")
+        add_to_live_log(f"Scan type: {scan_type.upper()}")
         
         # Initialize configuration
         config = ScannerConfig()
@@ -164,6 +219,7 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
             # Start with HTTP-based discovery for faster performance
             scan_status['current_action'] = 'Discovering forms with HTTP...'
             scan_status['progress'] = 15
+            add_to_live_log("Starting form discovery with HTTP requests...")
             
             from scanner.http_form_discovery import HTTPFormDiscovery
             http_discovery = HTTPFormDiscovery()
@@ -218,9 +274,9 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
                 if payload_config.get('custom_payloads'):
                     xss_scanner.set_custom_payloads(payload_config['custom_payloads'])
                 
-                print(f"Starting XSS scan on {len(forms)} forms...")
+                add_to_live_log(f"Starting XSS scan on {len(forms)} forms...")
                 xss_results = xss_scanner.scan_forms(forms)
-                print(f"XSS scan completed with {len(xss_results)} results")
+                add_to_live_log(f"XSS scan completed with {len(xss_results)} results")
                 
                 reporter.add_results('xss', xss_results)
                 
@@ -260,11 +316,28 @@ def run_scan_thread(target_url, scan_type, headless, screenshots, custom_payload
         # Finalize results
         scan_status['current_action'] = 'Generating report...'
         scan_status['progress'] = 90
+        add_to_live_log("Generating final report...")
         
         scan_status['results'] = reporter.results
         scan_status['progress'] = 100
         scan_status['current_action'] = 'Scan completed!'
         scan_status['running'] = False
+        
+        # Calculate scan duration and save to history
+        scan_duration = time.time() - scan_start_time
+        total_vulns = len(reporter.results.get('vulnerabilities', []))
+        add_to_live_log(f"Scan completed in {scan_duration:.1f}s with {total_vulns} vulnerabilities found")
+        
+        # Save scan to history
+        scan_data = {
+            'target_url': target_url,
+            'scan_type': scan_type,
+            'duration': scan_duration,
+            'status': 'completed',
+            'results': reporter.results,
+            'custom_payloads_used': bool(custom_payloads)
+        }
+        scan_history.add_scan(scan_data)
         
         # Cleanup
         if browser_manager:
